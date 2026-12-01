@@ -12,10 +12,11 @@ import { Iconify } from 'src/components/iconify';
 type UserTableToolbarProps = {
   numSelected: number;
   filterName: string;
+  onDeleteSelected: () => void;
   onFilterName: (event: React.ChangeEvent<HTMLInputElement>) => void;
 };
 
-export function UserTableToolbar({ numSelected, filterName, onFilterName }: UserTableToolbarProps) {
+export function UserTableToolbar({ numSelected, filterName, onFilterName, onDeleteSelected }: UserTableToolbarProps) {
   return (
     <Toolbar
       sx={{
@@ -50,17 +51,11 @@ export function UserTableToolbar({ numSelected, filterName, onFilterName }: User
 
       {numSelected > 0 ? (
         <Tooltip title="Delete">
-          <IconButton>
+          <IconButton aria-label="Delete selected users" onClick={onDeleteSelected}>
             <Iconify icon="solar:trash-bin-trash-bold" />
           </IconButton>
         </Tooltip>
-      ) : (
-        <Tooltip title="Filter list">
-          <IconButton>
-            <Iconify icon="ic:round-filter-list" />
-          </IconButton>
-        </Tooltip>
-      )}
+      ) : null}
     </Toolbar>
   );
 }

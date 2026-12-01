@@ -3,9 +3,14 @@ import { useState, useCallback } from 'react';
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import Table from '@mui/material/Table';
+import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
+import Dialog from '@mui/material/Dialog';
 import TableBody from '@mui/material/TableBody';
 import Typography from '@mui/material/Typography';
+import DialogTitle from '@mui/material/DialogTitle';
+import DialogContent from '@mui/material/DialogContent';
+import DialogActions from '@mui/material/DialogActions';
 import TableContainer from '@mui/material/TableContainer';
 import TablePagination from '@mui/material/TablePagination';
 
@@ -18,6 +23,7 @@ import { Scrollbar } from 'src/components/scrollbar';
 import { TableNoData } from '../table-no-data';
 import { UserTableRow } from '../user-table-row';
 import { UserTableHead } from '../user-table-head';
+import { UserFormDialog } from '../user-form-dialog';
 import { TableEmptyRows } from '../table-empty-rows';
 import { UserTableToolbar } from '../user-table-toolbar';
 import { emptyRows, applyFilter, getComparator } from '../utils';
@@ -30,9 +36,32 @@ export function UserView() {
   const table = useTable();
 
   const [filterName, setFilterName] = useState('');
+  const [users, setUsers] = useState<UserProps[]>(() => {
+    try {
+      const saved = localStorage.getItem('minimal-demo-users-v1');
+      return saved ? JSON.parse(saved) : _users;
+    } catch {
+      return _users;
+    }
+  });
+  const [storageError, setStorageError] = useState(false);
+  const [editing, setEditing] = useState<UserProps | null | undefined>(undefined);
+  const [deleteIds, setDeleteIds] = useState<string[]>([]);
+
+  const saveUsers = (next: UserProps[]) => {
+    try {
+      localStorage.setItem('minimal-demo-users-v1', JSON.stringify(next));
+      setUsers(next);
+      setStorageError(false);
+      return true;
+    } catch {
+      setStorageError(true);
+      return false;
+    }
+  };
 
   const dataFiltered: UserProps[] = applyFilter({
-    inputData: _users,
+    inputData: users,
     comparator: getComparator(table.order, table.orderBy),
     filterName,
   });
@@ -55,17 +84,22 @@ export function UserView() {
           variant="contained"
           color="inherit"
           startIcon={<Iconify icon="mingcute:add-line" />}
+          onClick={() => setEditing(null)}
         >
           New user
         </Button>
       </Box>
 
+      <Alert severity="info" sx={{ mb: 2 }}>Demo data is stored in this browser only.</Alert>
+      {storageError && <Alert severity="error" sx={{ mb: 2 }}>Could not save changes in this browser.</Alert>}
       <Card>
         <UserTableToolbar
+          onDeleteSelected={() => setDeleteIds(table.selected)}
           numSelected={table.selected.length}
           filterName={filterName}
           onFilterName={(event: React.ChangeEvent<HTMLInputElement>) => {
             setFilterName(event.target.value);
+            table.onSelectAllRows(false, []);
             table.onResetPage();
           }}
         />
@@ -76,13 +110,13 @@ export function UserView() {
               <UserTableHead
                 order={table.order}
                 orderBy={table.orderBy}
-                rowCount={_users.length}
+                rowCount={dataFiltered.length}
                 numSelected={table.selected.length}
                 onSort={table.onSort}
                 onSelectAllRows={(checked) =>
                   table.onSelectAllRows(
                     checked,
-                    _users.map((user) => user.id)
+                    dataFiltered.map((user) => user.id)
                   )
                 }
                 headLabel={[
@@ -106,12 +140,14 @@ export function UserView() {
                       row={row}
                       selected={table.selected.includes(row.id)}
                       onSelectRow={() => table.onSelectRow(row.id)}
+                      onEdit={() => setEditing(row)}
+                      onDelete={() => setDeleteIds([row.id])}
                     />
                   ))}
 
                 <TableEmptyRows
                   height={68}
-                  emptyRows={emptyRows(table.page, table.rowsPerPage, _users.length)}
+                  emptyRows={emptyRows(table.page, table.rowsPerPage, dataFiltered.length)}
                 />
 
                 {notFound && <TableNoData searchQuery={filterName} />}
@@ -123,13 +159,31 @@ export function UserView() {
         <TablePagination
           component="div"
           page={table.page}
-          count={_users.length}
+          count={dataFiltered.length}
           rowsPerPage={table.rowsPerPage}
           onPageChange={table.onChangePage}
           rowsPerPageOptions={[5, 10, 25]}
           onRowsPerPageChange={table.onChangeRowsPerPage}
         />
       </Card>
+      {editing !== undefined && (
+        <UserFormDialog user={editing} onClose={() => setEditing(undefined)} onSave={(user) => {
+          const next = editing ? users.map((item) => item.id === user.id ? user : item) : [user, ...users];
+          if (saveUsers(next)) { setEditing(undefined); table.onResetPage(); }
+        }} />
+      )}
+      <Dialog open={deleteIds.length > 0} onClose={() => setDeleteIds([])}>
+        <DialogTitle>Delete {deleteIds.length === 1 ? 'user' : 'users'}?</DialogTitle>
+        <DialogContent>This will remove {deleteIds.length} {deleteIds.length === 1 ? 'user' : 'users'} from this browser.</DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDeleteIds([])}>Cancel</Button>
+          <Button color="error" variant="contained" onClick={() => {
+            if (saveUsers(users.filter((item) => !deleteIds.includes(item.id)))) {
+              setDeleteIds([]); table.onSelectAllRows(false, []); table.onResetPage();
+            }
+          }}>Delete</Button>
+        </DialogActions>
+      </Dialog>
     </DashboardContent>
   );
 }
