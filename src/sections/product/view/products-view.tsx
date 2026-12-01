@@ -59,6 +59,7 @@ const defaultFilters = {
 
 export function ProductsView() {
   const [sortBy, setSortBy] = useState('featured');
+  const [page, setPage] = useState(1);
 
   const [openFilter, setOpenFilter] = useState(false);
 
@@ -74,6 +75,7 @@ export function ProductsView() {
 
   const handleSort = useCallback((newSort: string) => {
     setSortBy(newSort);
+    setPage(1);
   }, []);
 
   const handleSetFilters = useCallback((updateState: Partial<FiltersProps>) => {
@@ -83,6 +85,12 @@ export function ProductsView() {
   const canReset = Object.keys(filters).some(
     (key) => filters[key as keyof FiltersProps] !== defaultFilters[key as keyof FiltersProps]
   );
+
+  const sortedProducts = [..._products];
+  if (sortBy === 'priceAsc') sortedProducts.sort((a, b) => a.price - b.price);
+  if (sortBy === 'priceDesc') sortedProducts.sort((a, b) => b.price - a.price);
+  if (sortBy === 'newest') sortedProducts.sort((a, b) => Number(b.status === 'new') - Number(a.status === 'new'));
+  const pageSize = 12;
 
   return (
     <DashboardContent>
@@ -139,14 +147,14 @@ export function ProductsView() {
       </Box>
 
       <Grid container spacing={3}>
-        {_products.map((product) => (
+        {sortedProducts.slice((page - 1) * pageSize, page * pageSize).map((product) => (
           <Grid key={product.id} size={{ xs: 12, sm: 6, md: 3 }}>
             <ProductItem product={product} />
           </Grid>
         ))}
       </Grid>
 
-      <Pagination count={10} color="primary" sx={{ mt: 8, mx: 'auto' }} />
+      <Pagination count={Math.ceil(sortedProducts.length / pageSize)} page={page} onChange={(_, value) => setPage(value)} color="primary" sx={{ mt: 8, mx: 'auto' }} />
     </DashboardContent>
   );
 }
