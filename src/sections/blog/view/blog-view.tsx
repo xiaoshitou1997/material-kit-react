@@ -24,10 +24,20 @@ type Props = {
 
 export function BlogView({ posts }: Props) {
   const [sortBy, setSortBy] = useState('latest');
+  const [page, setPage] = useState(1);
 
   const handleSort = useCallback((newSort: string) => {
     setSortBy(newSort);
+    setPage(1);
   }, []);
+
+  const sortedPosts = [...posts].sort((a, b) => {
+    if (sortBy === 'popular') return b.totalViews - a.totalViews;
+    const dateA = a.postedAt ? new Date(a.postedAt).getTime() : 0;
+    const dateB = b.postedAt ? new Date(b.postedAt).getTime() : 0;
+    return sortBy === 'oldest' ? dateA - dateB : dateB - dateA;
+  });
+  const pageSize = 12;
 
   return (
     <DashboardContent>
@@ -71,7 +81,7 @@ export function BlogView({ posts }: Props) {
       </Box>
 
       <Grid container spacing={3}>
-        {posts.map((post, index) => {
+        {sortedPosts.slice((page - 1) * pageSize, page * pageSize).map((post, index) => {
           const latestPostLarge = index === 0;
           const latestPost = index === 1 || index === 2;
 
@@ -90,7 +100,7 @@ export function BlogView({ posts }: Props) {
         })}
       </Grid>
 
-      <Pagination count={10} color="primary" sx={{ mt: 8, mx: 'auto' }} />
+      <Pagination count={Math.ceil(sortedPosts.length / pageSize)} page={page} onChange={(_, value) => setPage(value)} color="primary" sx={{ mt: 8, mx: 'auto' }} />
     </DashboardContent>
   );
 }
