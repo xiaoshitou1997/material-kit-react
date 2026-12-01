@@ -94,14 +94,24 @@ export const text = {
     secondary: grey[600],
     disabled: grey[500],
   }),
+  dark: createPaletteChannel({
+    primary: '#FFFFFF',
+    secondary: grey[500],
+    disabled: grey[600],
+  }),
 };
 
 // Background color
 export const background = {
   light: createPaletteChannel({
     paper: '#FFFFFF',
-    default: grey[100],
+    default: '#FFFFFF',
     neutral: grey[200],
+  }),
+  dark: createPaletteChannel({
+    paper: '#1C252E',
+    default: '#141A21',
+    neutral: '#28323D',
   }),
 };
 
@@ -119,6 +129,7 @@ export const baseAction = {
 // Action color
 export const action = {
   light: { ...baseAction, active: grey[600] },
+  dark: { ...baseAction, active: grey[500] },
 };
 
 // ----------------------------------------------------------------------
@@ -142,5 +153,11 @@ export const palette: Partial<Record<ThemeColorScheme, ColorSystemOptions['palet
     text: text.light,
     background: background.light,
     action: action.light,
+  },
+  dark: {
+    ...basePalette,
+    text: text.dark,
+    background: background.dark,
+    action: action.dark,
   },
 };

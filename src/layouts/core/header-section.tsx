@@ -52,6 +52,9 @@ export function HeaderSection({
       className={mergeClasses([layoutClasses.header, className])}
       sx={[
         (theme) => ({
+          backdropFilter: 'blur(6px)',
+          WebkitBackdropFilter: 'blur(6px)',
+          backgroundColor: varAlpha(theme.vars.palette.background.defaultChannel, 0.8),
           ...(isOffset && {
             '--color': `var(--offset-color, ${theme.vars.palette.text.primary})`,
           }),

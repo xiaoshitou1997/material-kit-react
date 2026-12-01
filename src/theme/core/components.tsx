@@ -22,12 +22,18 @@ const MuiButton: Components<Theme>['MuiButton'] = {
     disableElevation: true,
   },
   styleOverrides: {
+    root: ({ theme }) => ({
+      borderRadius: theme.shape.borderRadius,
+      transition: theme.transitions.create(['all'], {
+        duration: theme.transitions.duration.shorter,
+      }),
+    }),
     containedInherit: ({ theme }) => ({
       color: theme.vars.palette.common.white,
       backgroundColor: theme.vars.palette.grey[800],
       '&:hover': {
         color: theme.vars.palette.common.white,
-        backgroundColor: theme.vars.palette.grey[800],
+        backgroundColor: theme.vars.palette.grey[700],
       },
     }),
     sizeLarge: {
@@ -43,6 +49,9 @@ const MuiCard: Components<Theme>['MuiCard'] = {
       position: 'relative',
       boxShadow: theme.vars.customShadows.card,
       borderRadius: theme.shape.borderRadius * 2,
+      transition: theme.transitions.create(['box-shadow'], {
+        duration: theme.transitions.duration.shorter,
+      }),
     }),
   },
 };
@@ -63,6 +72,21 @@ const MuiOutlinedInput: Components<Theme>['MuiOutlinedInput'] = {
   styleOverrides: {
     notchedOutline: ({ theme }) => ({
       borderColor: varAlpha(theme.vars.palette.grey['500Channel'], 0.2),
+      transition: theme.transitions.create(['border-color', 'box-shadow'], {
+        duration: theme.transitions.duration.shorter,
+      }),
+    }),
+  },
+};
+
+const MuiInputLabel: Components<Theme>['MuiInputLabel'] = {
+  styleOverrides: {
+    root: ({ theme }) => ({
+      ...theme.typography.body2,
+      color: theme.vars.palette.text.secondary,
+      transition: theme.transitions.create(['all'], {
+        duration: theme.transitions.duration.shorter,
+      }),
     }),
   },
 };
@@ -166,6 +190,7 @@ export const components = {
   MuiCheckbox,
   MuiTableCell,
   MuiCardHeader,
+  MuiInputLabel,
   MuiOutlinedInput,
   MuiFormControlLabel,
 };

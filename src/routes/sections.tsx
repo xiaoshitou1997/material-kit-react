@@ -13,6 +13,10 @@ import { DashboardLayout } from 'src/layouts/dashboard';
 // ----------------------------------------------------------------------
 
 export const DashboardPage = lazy(() => import('src/pages/dashboard'));
+export const EcommercePage = lazy(() => import('src/pages/ecommerce'));
+export const AnalyticsPage = lazy(() => import('src/pages/analytics'));
+export const OrderPage = lazy(() => import('src/pages/order'));
+export const InvoicePage = lazy(() => import('src/pages/invoice'));
 export const BlogPage = lazy(() => import('src/pages/blog'));
 export const UserPage = lazy(() => import('src/pages/user'));
 export const SignInPage = lazy(() => import('src/pages/sign-in'));
@@ -50,6 +54,10 @@ export const routesSection: RouteObject[] = [
     ),
     children: [
       { index: true, element: <DashboardPage /> },
+      { path: 'dashboard/ecommerce', element: <EcommercePage /> },
+      { path: 'dashboard/analytics', element: <AnalyticsPage /> },
+      { path: 'dashboard/order', element: <OrderPage /> },
+      { path: 'dashboard/invoice', element: <InvoicePage /> },
       { path: 'user', element: <UserPage /> },
       { path: 'products', element: <ProductsPage /> },
       { path: 'blog', element: <BlogPage /> },

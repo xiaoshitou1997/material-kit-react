@@ -58,8 +58,8 @@ export function WorkspacesPopover({ data = [], sx, ...other }: WorkspacesPopover
         disableRipple
         onClick={handleOpenPopover}
         sx={{
-          pl: 2,
-          py: 3,
+          pl: 1.5,
+          py: 1.25,
           gap: 1.5,
           pr: 1.5,
           width: 1,

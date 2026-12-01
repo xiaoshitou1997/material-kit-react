@@ -32,16 +32,7 @@ export function SignInView() {
         flexDirection: 'column',
       }}
     >
-      <TextField
-        fullWidth
-        name="email"
-        label="Email address"
-        defaultValue="hello@gmail.com"
-        sx={{ mb: 3 }}
-        slotProps={{
-          inputLabel: { shrink: true },
-        }}
-      />
+      <TextField fullWidth name="email" label="Email address" sx={{ mb: 3 }} />
 
       <Link variant="body2" color="inherit" sx={{ mb: 1.5 }}>
         Forgot password?
@@ -51,10 +42,8 @@ export function SignInView() {
         fullWidth
         name="password"
         label="Password"
-        defaultValue="@demo1234"
         type={showPassword ? 'text' : 'password'}
         slotProps={{
-          inputLabel: { shrink: true },
           input: {
             endAdornment: (
               <InputAdornment position="end">

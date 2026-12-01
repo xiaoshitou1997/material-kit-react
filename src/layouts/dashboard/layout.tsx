@@ -9,6 +9,8 @@ import { useTheme } from '@mui/material/styles';
 
 import { _langs, _notifications } from 'src/_mock';
 
+import { SettingsButton, useSettingsContext } from 'src/components/settings';
+
 import { NavMobile, NavDesktop } from './nav';
 import { layoutClasses } from '../core/classes';
 import { _account } from '../nav-config-account';
@@ -21,7 +23,9 @@ import { MenuButton } from '../components/menu-button';
 import { HeaderSection } from '../core/header-section';
 import { LayoutSection } from '../core/layout-section';
 import { AccountPopover } from '../components/account-popover';
+import { ContactsPopover } from '../components/contacts-popover';
 import { LanguagePopover } from '../components/language-popover';
+import { WorkspacesPopover } from '../components/workspaces-popover';
 import { NotificationsPopover } from '../components/notifications-popover';
 
 import type { MainSectionProps } from '../core/main-section';
@@ -45,9 +49,11 @@ export function DashboardLayout({
   cssVars,
   children,
   slotProps,
-  layoutQuery = 'lg',
+  layoutQuery = 'md',
 }: DashboardLayoutProps) {
   const theme = useTheme();
+  const settings = useSettingsContext();
+  const isMini = settings.navLayout === 'mini';
 
   const { value: open, onFalse: onClose, onTrue: onOpen } = useBoolean();
 
@@ -65,14 +71,20 @@ export function DashboardLayout({
         </Alert>
       ),
       leftArea: (
-        <>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           {/** @slot Nav mobile */}
           <MenuButton
             onClick={onOpen}
             sx={{ mr: 1, ml: -1, [theme.breakpoints.up(layoutQuery)]: { display: 'none' } }}
           />
           <NavMobile data={navData} open={open} onClose={onClose} workspaces={_workspaces} />
-        </>
+
+          {/** @slot Workspace switcher (matching commercial Pro) */}
+          <WorkspacesPopover
+            data={_workspaces}
+            sx={{ display: { xs: 'none', md: 'inline-flex' } }}
+          />
+        </Box>
       ),
       rightArea: (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: { xs: 0, sm: 0.75 } }}>
@@ -84,6 +96,12 @@ export function DashboardLayout({
 
           {/** @slot Notifications popover */}
           <NotificationsPopover data={_notifications} />
+
+          {/** @slot Contacts popover */}
+          <ContactsPopover />
+
+          {/** @slot Settings button */}
+          <SettingsButton />
 
           {/** @slot Account drawer */}
           <AccountPopover data={_account} />
@@ -117,7 +135,12 @@ export function DashboardLayout({
        * @Sidebar
        *************************************** */
       sidebarSection={
-        <NavDesktop data={navData} layoutQuery={layoutQuery} workspaces={_workspaces} />
+        <NavDesktop
+          data={navData}
+          layoutQuery={layoutQuery}
+          workspaces={_workspaces}
+          isMini={isMini}
+        />
       }
       /** **************************************
        * @Footer
@@ -126,12 +149,12 @@ export function DashboardLayout({
       /** **************************************
        * @Styles
        *************************************** */
-      cssVars={{ ...dashboardLayoutVars(theme), ...cssVars }}
+      cssVars={{ ...dashboardLayoutVars(theme, isMini), ...cssVars }}
       sx={[
         {
           [`& .${layoutClasses.sidebarContainer}`]: {
             [theme.breakpoints.up(layoutQuery)]: {
-              pl: 'var(--layout-nav-vertical-width)',
+              pl: isMini ? '88px' : '280px',
               transition: theme.transitions.create(['padding-left'], {
                 easing: 'var(--layout-transition-easing)',
                 duration: 'var(--layout-transition-duration)',

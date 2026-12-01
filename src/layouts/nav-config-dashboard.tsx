@@ -1,51 +1,88 @@
 import { Label } from 'src/components/label';
-import { SvgColor } from 'src/components/svg-color';
+import { Iconify } from 'src/components/iconify';
 
 // ----------------------------------------------------------------------
 
-const icon = (name: string) => <SvgColor src={`/assets/icons/navbar/${name}.svg`} />;
-
 export type NavItem = {
-  title: string;
-  path: string;
-  icon: React.ReactNode;
-  info?: React.ReactNode;
+  subheader?: string;
+  items: {
+    title: string;
+    path: string;
+    icon: React.ReactNode;
+    info?: React.ReactNode;
+    caption?: string;
+  }[];
 };
 
-export const navData = [
+export const navData: NavItem[] = [
   {
-    title: 'Dashboard',
-    path: '/',
-    icon: icon('ic-analytics'),
+    subheader: 'Overview',
+    items: [
+      {
+        title: 'App',
+        path: '/',
+        icon: <Iconify icon="solar:widget-5-bold-duotone" width={24} />,
+      },
+      {
+        title: 'Ecommerce',
+        path: '/dashboard/ecommerce',
+        icon: <Iconify icon="solar:cart-large-4-bold-duotone" width={24} />,
+      },
+      {
+        title: 'Analytics',
+        path: '/dashboard/analytics',
+        icon: <Iconify icon="solar:chart-2-bold-duotone" width={24} />,
+      },
+    ],
   },
   {
-    title: 'User',
-    path: '/user',
-    icon: icon('ic-user'),
+    subheader: 'Management',
+    items: [
+      {
+        title: 'User',
+        path: '/user',
+        icon: <Iconify icon="solar:users-group-rounded-bold-duotone" width={24} />,
+      },
+      {
+        title: 'Product',
+        path: '/products',
+        icon: <Iconify icon="solar:bag-smile-bold-duotone" width={24} />,
+        info: (
+          <Label color="error" variant="inverted">
+            +3
+          </Label>
+        ),
+      },
+      {
+        title: 'Order',
+        path: '/dashboard/order',
+        icon: <Iconify icon="solar:bill-list-bold-duotone" width={24} />,
+      },
+      {
+        title: 'Invoice',
+        path: '/dashboard/invoice',
+        icon: <Iconify icon="solar:file-text-bold-duotone" width={24} />,
+      },
+      {
+        title: 'Blog',
+        path: '/blog',
+        icon: <Iconify icon="solar:document-text-bold-duotone" width={24} />,
+      },
+    ],
   },
   {
-    title: 'Product',
-    path: '/products',
-    icon: icon('ic-cart'),
-    info: (
-      <Label color="error" variant="inverted">
-        +3
-      </Label>
-    ),
-  },
-  {
-    title: 'Blog',
-    path: '/blog',
-    icon: icon('ic-blog'),
-  },
-  {
-    title: 'Sign in',
-    path: '/sign-in',
-    icon: icon('ic-lock'),
-  },
-  {
-    title: 'Not found',
-    path: '/404',
-    icon: icon('ic-disabled'),
+    subheader: 'Misc',
+    items: [
+      {
+        title: 'Sign in',
+        path: '/sign-in',
+        icon: <Iconify icon="solar:lock-keyhole-minimalistic-bold-duotone" width={24} />,
+      },
+      {
+        title: 'Not found',
+        path: '/404',
+        icon: <Iconify icon="solar:danger-triangle-bold-duotone" width={24} />,
+      },
+    ],
   },
 ];

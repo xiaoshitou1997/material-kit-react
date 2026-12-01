@@ -5,6 +5,8 @@ import { mergeClasses } from 'minimal-shared/utils';
 
 import Container from '@mui/material/Container';
 
+import { useSettingsContext } from 'src/components/settings';
+
 import { layoutClasses } from '../core/classes';
 
 // ----------------------------------------------------------------------
@@ -20,13 +22,17 @@ export function DashboardContent({
   className,
   disablePadding,
   maxWidth = 'lg',
-  layoutQuery = 'lg',
+  layoutQuery = 'md',
   ...other
 }: DashboardContentProps) {
+  const settings = useSettingsContext();
+
+  const containerMaxWidth = settings.compact ? 'md' : maxWidth;
+
   return (
     <Container
       className={mergeClasses([layoutClasses.content, className])}
-      maxWidth={maxWidth}
+      maxWidth={containerMaxWidth}
       sx={[
         (theme) => ({
           display: 'flex',
